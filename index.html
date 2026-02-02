@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>¿Me toca ir a la oficina?</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f3f4f6;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 22px;
+      margin-bottom: 8px;
+    }
+
+    .date {
+      font-size: 15px;
+      color: #6b7280;
+      margin-bottom: 20px;
+    }
+
+    select, button {
+      width: 100%;
+      padding: 14px;
+      font-size: 18px;
+      border-radius: 12px;
+    }
+
+    select {
+      border: 1px solid #d1d5db;
+    }
+
+    button {
+      margin-top: 16px;
+      border: none;
+      background: #111827;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .result {
+      margin-top: 20px;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .ok { color: #15803d; }
+    .no { color: #b91c1c; }
+
+    .list {
+      margin-top: 16px;
+      font-size: 16px;
+      color: #111827;
+    }
+
+    .list strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <h1>¿Me toca ir a la oficina?</h1>
+    <div class="date" id="today"></div>
+
+    <select id="name">
+      <option value="">Elegí tu nombre</option>
+      <option>Isca</option>
+      <option>Caro</option>
+      <option>Juani</option>
+      <option>Cyn</option>
+      <option>Agos</option>
+      <option>Eva</option>
+    </select>
+
+    <button onclick="checkOffice()">Consultar</button>
+
+    <div id="result" class="result"></div>
+    <div id="who" class="list"></div>
+  </div>
+
+  <script>
+    const grupoA = ["Isca", "Caro", "Juani"];
+    const grupoB = ["Cyn", "Agos", "Eva"];
+
+    // Lunes donde vino el grupo A
+    const fechaBase = new Date("2026-02-02");
+
+    const dias = [
+      "Domingo", "Lunes", "Martes",
+      "Miércoles", "Jueves", "Viernes", "Sábado"
+    ];
+
+    const hoy = new Date();
+    const diaTexto = dias[hoy.getDay()];
+    const fechaTexto = hoy.toLocaleDateString("es-AR");
+
+    document.getElementById("today").textContent =
+      `${diaTexto} ${fechaTexto}`;
+
+    function checkOffice() {
+      const nombre = document.getElementById("name").value;
+      const result = document.getElementById("result");
+      const who = document.getElementById("who");
+      who.innerHTML = "";
+
+      if (!nombre) {
+        result.textContent = "Elegí tu nombre 🙂";
+        result.className = "result";
+        return;
+      }
+
+      const dia = hoy.getDay();
+
+      // Miércoles y jueves
+      if (dia === 3 || dia === 4) {
+        result.textContent = "Hoy tenés que ir a la oficina 🏢";
+        result.className = "result ok";
+        who.innerHTML = `
+          <strong>Hoy van:</strong>
+          ${[...grupoA, ...grupoB].join(", ")}
+        `;
+        return;
+      }
+
+      // Viernes
+      if (dia === 5) {
+        result.textContent = "Hoy es home office 🏠";
+        result.className = "result no";
+        who.innerHTML = "<strong>Hoy no va nadie</strong>";
+        return;
+      }
+
+      // Fin de semana
+      if (dia === 0 || dia === 6) {
+        result.textContent = "Hoy no se trabaja 😎";
+        result.className = "result";
+        who.innerHTML = "";
+        return;
+      }
+
+      // Lunes o martes (rotación)
+      const diffWeeks = Math.floor(
+        (hoy - fechaBase) / (1000 * 60 * 60 * 24 * 7)
+      );
+
+      const semanaPar = diffWeeks % 2 === 0;
+
+      const grupoQueVa =
+        (dia === 1 && semanaPar) || (dia === 2 && !semanaPar)
+          ? grupoA
+          : grupoB;
+
+      if (grupoQueVa.includes(nombre)) {
+        result.textContent = "Hoy te toca ir a la oficina 🏢";
+        result.className = "result ok";
+      } else {
+        result.textContent = "Hoy no te toca ir a la oficina 🏠";
+        result.className = "result no";
+      }
+
+      who.innerHTML = `
+        <strong>Hoy van:</strong>
+        ${grupoQueVa.join(", ")}
+      `;
+    }
+  </script>
+</body>
+</html>
